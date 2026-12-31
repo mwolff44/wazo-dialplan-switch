@@ -1,0 +1,15 @@
+enabled_plugins:
+  dialplan_switch: true
+
+dialplan_switch:
+  # Directory holding one JSON file per switch and the generated dialplan.
+  # Owned by www-data (wazo-confd), readable by Asterisk.
+  directory: /var/lib/wazo-dialplan-switch
+  # The code a phone dials to change position is exten_prefix + switch id.
+  # It must not match any feature code (see "Feature extensions" in the web UI).
+  exten_prefix: "*79"
+  # Context where the code is dialed from. Must be included by the contexts
+  # of the users.
+  features_context: xivo-features
+  # Only let users of the switch's tenant change its position.
+  check_tenant: true

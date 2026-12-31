@@ -1,0 +1,147 @@
+paths:
+  /dialplan-switches:
+    get:
+      operationId: list_dialplan_switches
+      summary: List the dialplan switches
+      description: '**Required ACL:** `confd.dialplan_switches.read`'
+      tags:
+      - dialplan-switches
+      parameters:
+      - $ref: '#/parameters/tenantuuid'
+      - $ref: '#/parameters/recurse'
+      responses:
+        '200':
+          description: Switches
+          schema:
+            $ref: '#/definitions/DialplanSwitchList'
+    post:
+      operationId: create_dialplan_switch
+      summary: Create a dialplan switch
+      description: |
+        **Required ACL:** `confd.dialplan_switches.create`
+
+        A switch has three positions, each one a destination. Give `routing` as
+        the destination of an incall. A phone dials `exten` to move to the next
+        position (1, 2, 3, 1...). `exten` is generated.
+      tags:
+      - dialplan-switches
+      parameters:
+      - $ref: '#/parameters/tenantuuid'
+      - name: body
+        in: body
+        required: true
+        schema:
+          $ref: '#/definitions/DialplanSwitch'
+      responses:
+        '201':
+          description: Switch created
+          schema:
+            $ref: '#/definitions/DialplanSwitch'
+        '400':
+          $ref: '#/responses/CreateError'
+  /dialplan-switches/{switch_id}:
+    get:
+      operationId: get_dialplan_switch
+      summary: Get a dialplan switch
+      description: '**Required ACL:** `confd.dialplan_switches.{switch_id}.read`'
+      tags:
+      - dialplan-switches
+      parameters:
+      - $ref: '#/parameters/tenantuuid'
+      - $ref: '#/parameters/dialplanswitchid'
+      responses:
+        '200':
+          description: Switch
+          schema:
+            $ref: '#/definitions/DialplanSwitch'
+        '404':
+          $ref: '#/responses/NotFoundError'
+    put:
+      operationId: update_dialplan_switch
+      summary: Update a dialplan switch
+      description: |
+        **Required ACL:** `confd.dialplan_switches.{switch_id}.update`
+
+        `label` and `positions` are optional; `positions` always holds the three
+        destinations. The current position is not changed.
+      tags:
+      - dialplan-switches
+      parameters:
+      - $ref: '#/parameters/tenantuuid'
+      - $ref: '#/parameters/dialplanswitchid'
+      - name: body
+        in: body
+        required: true
+        schema:
+          $ref: '#/definitions/DialplanSwitch'
+      responses:
+        '204':
+          $ref: '#/responses/ResourceUpdated'
+        '400':
+          $ref: '#/responses/UpdateError'
+        '404':
+          $ref: '#/responses/NotFoundError'
+    delete:
+      operationId: delete_dialplan_switch
+      summary: Delete a dialplan switch
+      description: |
+        **Required ACL:** `confd.dialplan_switches.{switch_id}.delete`
+
+        Incalls that still use the switch are not checked: change their
+        destination first.
+      tags:
+      - dialplan-switches
+      parameters:
+      - $ref: '#/parameters/tenantuuid'
+      - $ref: '#/parameters/dialplanswitchid'
+      responses:
+        '204':
+          $ref: '#/responses/ResourceDeleted'
+        '404':
+          $ref: '#/responses/NotFoundError'
+parameters:
+  dialplanswitchid:
+    required: true
+    type: integer
+    name: switch_id
+    in: path
+    description: Dialplan switch's ID
+definitions:
+  DialplanSwitch:
+    type: object
+    required:
+    - label
+    - positions
+    properties:
+      id:
+        type: integer
+        readOnly: true
+      tenant_uuid:
+        type: string
+        readOnly: true
+      exten:
+        type: string
+        readOnly: true
+        description: Code a phone dials to move to the next position (BLF key `custom`)
+      label:
+        type: string
+      positions:
+        type: array
+        description: Exactly three destinations (same format as an incall destination)
+        minItems: 3
+        maxItems: 3
+        items:
+          type: object
+      routing:
+        type: object
+        readOnly: true
+        description: Destination to give to an incall to use this switch
+  DialplanSwitchList:
+    type: object
+    properties:
+      total:
+        type: integer
+      items:
+        type: array
+        items:
+          $ref: '#/definitions/DialplanSwitch'

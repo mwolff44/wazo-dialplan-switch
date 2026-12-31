@@ -1,0 +1,10 @@
+name: wazo-dialplan-switch
+namespace: mwolff44
+version: 0.1.0
+author: Mathias WOLFF
+display_name: Dialplan switch (day / night / exceptional closure)
+min_wazo_version: 26.10
+tags:
+  - incalls
+  - func keys
+homepage: https://github.com/mwolff44/wazo-dialplan-switch
